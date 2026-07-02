@@ -41,8 +41,8 @@ export const ArticleTeaser: React.FC<ArticleTeaserProps> = ({
         />
 
         {badge && (
-          <View className="absolute top-0 left-0 bg-purple-600 px-2 py-1">
-            <Text className="text-white text-xs font-bold tracking-wider">
+          <View className="absolute top-0 left-0 bg-purple-600 px-1.5 py-0.5">
+            <Text className="text-white text-[10px] font-bold tracking-wider">
               {badge}
             </Text>
           </View>

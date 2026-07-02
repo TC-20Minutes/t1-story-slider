@@ -44,7 +44,7 @@ export default function NewsScreen() {
         <TouchableOpacity>
           <Image
             source={{ uri: images.searchIcon }}
-            className="w-6 h-6"
+            className="w-8 h-8"
             resizeMode="contain"
           />
         </TouchableOpacity>
@@ -102,7 +102,7 @@ export default function NewsScreen() {
         </View>
 
         {/* Articles */}
-        <View className="px-4 py-4 gap-6">
+        <View className="px-4 py-4 gap-4">
           {/* Featured Article */}
           <ArticleTeaser
             category={storyOverlay.label}
