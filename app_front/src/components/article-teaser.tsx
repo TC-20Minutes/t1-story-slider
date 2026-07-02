@@ -33,7 +33,7 @@ export const ArticleTeaser: React.FC<ArticleTeaserProps> = ({
     >
       {/* Image, horizontally swipeable when there's more than one slide */}
       <View className="relative">
-        <StoryImage images={slides} className="w-full h-96 bg-gray-300" />
+        <StoryImage images={slides} className="w-full h-[432px] bg-gray-300" />
 
         {badge && (
           <View className="absolute top-0 left-0 bg-purple-600 px-2 py-1">
