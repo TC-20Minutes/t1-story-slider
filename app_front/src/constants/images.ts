@@ -56,9 +56,15 @@ export const storySlides = [
   },
   {
     image: require('../../assets/images/story/artikel-4.jpg'),
-    label: 'Darum gehts',
-    title:
-      'Gegenüber 20 Minuten spricht er über den Unfall und richtet eine eindringliche Warnung an andere Feriengäste.',
+    poll: {
+      question: 'Würdest du künftig genauer hinschauen, bevor du kopfvoran in einen Pool springst?',
+      options: [
+        { id: 'a', label: 'Ja, auf jeden Fall', votes: 1842 },
+        { id: 'b', label: 'Ich springe sowieso nie kopfvoran', votes: 963 },
+        { id: 'c', label: 'Nein, das ändert nichts', votes: 412 },
+        { id: 'd', label: 'Bin mir nicht sicher', votes: 205 },
+      ],
+    },
   },
   {
     image: require('../../assets/images/story/artikel-3.jpg'),

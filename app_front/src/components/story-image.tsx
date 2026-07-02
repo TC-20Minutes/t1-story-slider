@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { playButtonIcon } from '@/constants/images';
+import { StoryPoll, StoryPollData } from './story-poll';
 
 export interface StorySlide {
   image?: ImageSourcePropType;
@@ -19,6 +20,7 @@ export interface StorySlide {
   isCover?: boolean;
   isAd?: boolean;
   adImage?: ImageSourcePropType;
+  poll?: StoryPollData;
 }
 
 interface StoryImageProps {
@@ -203,7 +205,11 @@ export const StoryImage: React.FC<StoryImageProps> = ({ slides, className, onAct
                     resizeMode="cover"
                   />
                 )}
-                {!slide.video && !slide.isAd && <SlideCaption slide={slide} />}
+                {slide.poll ? (
+                  <StoryPoll question={slide.poll.question} options={slide.poll.options} />
+                ) : (
+                  !slide.video && !slide.isAd && <SlideCaption slide={slide} />
+                )}
               </View>
             ))}
           </Animated.View>
