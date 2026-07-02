@@ -1,0 +1,63 @@
+:root {
+  /* Color — sampled directly from the live 20min.ch mobile site (light theme, blue accent) */
+  --color-bg: #f1f7ff;
+  --color-surface: #ffffff;
+  --color-surface-alt: #eef1f5;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #6b6b6b;
+  --color-category: #4c4c4c;
+  --color-accent: #2659ff;
+  --color-slide-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.05) 55%, rgba(0, 0, 0, 0) 100%);
+  --color-divider: rgba(0, 0, 0, 0.08);
+
+  /* Typography — PLACEHOLDER stack. The real site uses the licensed "Matter" webfont
+     (Matter-Regular / Matter-Bold); swap in the real .woff2 files + @font-face later. */
+  --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-family-headline: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-weight-headline: 700;
+  --font-weight-body: 400;
+
+  /* Spacing / layout */
+  --nav-height: 52px;
+  --tabbar-height: 56px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --card-radius: 8px;
+  --hero-aspect-ratio: 4 / 3;
+  --teaser-thumb-size: 96px;
+
+  /* Z-index scale */
+  --z-nav: 100;
+  --z-tabbar: 100;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
