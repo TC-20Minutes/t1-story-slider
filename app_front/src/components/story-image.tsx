@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Image, Text, Pressable, ImageSourcePropType, LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -7,33 +7,116 @@ import Animated, {
   withTiming,
   runOnJS,
 } from 'react-native-reanimated';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import { playButtonIcon } from '@/constants/images';
 
-type StorySource = string | ImageSourcePropType;
-
-interface StoryImageProps {
-  images: StorySource[];
-  className?: string;
-  overlayLabel?: string;
-  overlayTitle?: string;
+export interface StorySlide {
+  image?: ImageSourcePropType;
+  video?: ImageSourcePropType;
+  poster?: ImageSourcePropType;
+  label: string;
+  title: string;
+  isCover?: boolean;
 }
 
-function toSource(source: StorySource): ImageSourcePropType {
-  return typeof source === 'string' ? { uri: source } : source;
+interface StoryImageProps {
+  slides: StorySlide[];
+  className?: string;
 }
 
 const SWIPE_DISTANCE_RATIO = 0.2; // fraction of width to drag before committing
 const SWIPE_VELOCITY_THRESHOLD = 800;
 const SNAP_DURATION = 220;
 
+function SlideCaption({ slide }: { slide: StorySlide }) {
+  if (slide.isCover) {
+    return (
+      <View
+        className="absolute inset-0 bg-gradient-to-b from-transparent from-30% to-buttons-primary"
+        style={{ pointerEvents: 'none' }}
+      >
+        <View className="absolute bottom-0 left-0 right-0 px-4 pb-4 gap-1">
+          <Text className="text-white text-xs font-medium uppercase tracking-wider">
+            {slide.label}
+          </Text>
+          <Text className="text-white text-xl font-semibold leading-tight">{slide.title}</Text>
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View
+      className="absolute bottom-0 left-0 right-0 bg-buttons-primary rounded-tl-[44px] px-4 pt-9 pb-4 gap-1"
+      style={{ pointerEvents: 'none' }}
+    >
+      <Text className="text-white text-xs font-medium uppercase tracking-wider">
+        {slide.label}
+      </Text>
+      <Text className="text-white text-xl font-semibold leading-tight">{slide.title}</Text>
+    </View>
+  );
+}
+
+function VideoSlide({
+  source,
+  poster,
+  width,
+  isActive,
+}: {
+  source: ImageSourcePropType;
+  poster?: ImageSourcePropType;
+  width: number;
+  isActive: boolean;
+}) {
+  const player = useVideoPlayer(source, (p) => {
+    p.loop = false;
+  });
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    const sub = player.addListener('playingChange', (e) => setIsPlaying(e.isPlaying));
+    return () => sub.remove();
+  }, [player]);
+
+  useEffect(() => {
+    if (!isActive) player.pause();
+  }, [isActive, player]);
+
+  return (
+    <View style={{ width, height: '100%' }}>
+      <VideoView
+        player={player}
+        style={{ width: '100%', height: '100%' }}
+        contentFit="cover"
+        nativeControls={false}
+      />
+      {!isPlaying && (
+        <>
+          {poster && (
+            <Image
+              source={poster}
+              style={{ position: 'absolute', width: '100%', height: '100%' }}
+              resizeMode="cover"
+            />
+          )}
+          <Pressable
+            onPress={() => player.play()}
+            className="absolute inset-0 items-center justify-center"
+          >
+            <Image source={playButtonIcon} style={{ width: 56, height: 56 }} resizeMode="contain" />
+          </Pressable>
+        </>
+      )}
+    </View>
+  );
+}
+
 // Horizontal swipe carousel for the T1 hero image — drag-follows the finger and
 // snaps between slides like a real image carousel, plus tappable prev/next
-// arrows. Stays the same size/position, it never opens or enlarges.
-export const StoryImage: React.FC<StoryImageProps> = ({
-  images: slides,
-  className,
-  overlayLabel,
-  overlayTitle,
-}) => {
+// arrows. Each slide's caption travels with its own photo/video (Instagram
+// Stories style), not a caption shared across all slides. Stays the same
+// size/position, it never opens or enlarges.
+export const StoryImage: React.FC<StoryImageProps> = ({ slides, className }) => {
   const [index, setIndex] = useState(0);
   const [width, setWidth] = useState(0);
   const translateX = useSharedValue(0);
@@ -75,9 +158,6 @@ export const StoryImage: React.FC<StoryImageProps> = ({
     transform: [{ translateX: translateX.value }],
   }));
 
-  const hasOverlay = overlayLabel && overlayTitle;
-  const isCover = index === 0;
-
   return (
     <GestureDetector gesture={pan}>
       <View
@@ -90,14 +170,23 @@ export const StoryImage: React.FC<StoryImageProps> = ({
             style={[{ flexDirection: 'row', width: width * slides.length, height: '100%' }, trackStyle]}
           >
             {slides.map((slide, i) => (
-              // Local require()'d images carry intrinsic pixel dimensions that otherwise
-              // override className sizing — an explicit inline style always wins.
-              <Image
-                key={i}
-                source={toSource(slide)}
-                style={{ width, height: '100%' }}
-                resizeMode="cover"
-              />
+              <View key={i} style={{ width, height: '100%' }}>
+                {slide.video ? (
+                  <VideoSlide
+                    source={slide.video}
+                    poster={slide.poster}
+                    width={width}
+                    isActive={i === index}
+                  />
+                ) : (
+                  <Image
+                    source={slide.image}
+                    style={{ width: '100%', height: '100%' }}
+                    resizeMode="cover"
+                  />
+                )}
+                <SlideCaption slide={slide} />
+              </View>
             ))}
           </Animated.View>
         )}
@@ -137,38 +226,6 @@ export const StoryImage: React.FC<StoryImageProps> = ({
             />
           ))}
         </View>
-
-        {/* Caption stays fixed while the photo underneath is swiped through — only the
-            background treatment differs: a soft fade on the cover slide, a solid content
-            bar on the following slides (see assets/design-references/hero-image_element/). */}
-        {hasOverlay &&
-          (isCover ? (
-            <View
-              className="absolute inset-0 bg-gradient-to-b from-transparent from-30% to-buttons-primary"
-              style={{ pointerEvents: 'none' }}
-            >
-              <View className="absolute bottom-0 left-0 right-0 px-4 pb-4 gap-1">
-                <Text className="text-white text-xs font-medium uppercase tracking-wider">
-                  {overlayLabel}
-                </Text>
-                <Text className="text-white text-xl font-semibold leading-tight">
-                  {overlayTitle}
-                </Text>
-              </View>
-            </View>
-          ) : (
-            <View
-              className="absolute bottom-0 left-0 right-0 bg-buttons-primary rounded-tl-[44px] px-4 pt-9 pb-4 gap-1"
-              style={{ pointerEvents: 'none' }}
-            >
-              <Text className="text-white text-xs font-medium uppercase tracking-wider">
-                {overlayLabel}
-              </Text>
-              <Text className="text-white text-xl font-semibold leading-tight">
-                {overlayTitle}
-              </Text>
-            </View>
-          ))}
       </View>
     </GestureDetector>
   );

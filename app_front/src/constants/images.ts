@@ -21,25 +21,50 @@ export const images = {
   searchIcon: 'https://www.figma.com/api/mcp/asset/67e2e2e3-7816-4689-a5eb-c862f3d70068',
 };
 
-// T1's horizontal swipe story. Slides 1-3 are the real photos supplied for this
-// article; slides 4-7 are temporary fillers (reused teaser images) until the
-// remaining real photos are supplied — swap them in here once available.
+// T1's horizontal swipe story. Each slide carries its own caption — the whole
+// slide (photo/video + caption) moves together when swiping, like an Instagram
+// Story rather than a multi-photo post with one shared caption.
 export const storySlides = [
-  require('../../assets/images/story/artikel-1.jpg'),
-  require('../../assets/images/story/artikel-2.jpg'),
-  require('../../assets/images/story/artikel-3.jpg'),
-  images.teaser4,
-  images.teaser5,
-  images.teaser2,
-  images.teaser3,
+  {
+    image: require('../../assets/images/story/artikel-1.jpg'),
+    label: 'Schweiz',
+    title: 'Doppelter Genickbruch: Max (19) überlebt Köpfler in den Pool',
+    isCover: true,
+  },
+  {
+    image: require('../../assets/images/story/artikel-5.jpg'),
+    label: 'Darum gehts',
+    title:
+      'Max (19) springt auf Mallorca kopfvoran in einen Hotelpool und bricht sich dabei das Genick.',
+  },
+  {
+    image: require('../../assets/images/story/artikel-2.jpg'),
+    label: 'Darum gehts',
+    title:
+      'Bruch des 1. und 7. Halswirbels – zum Glück bleibt das Rückenmark unverletzt, keine Nerven- oder Rückenmarksschäden.',
+  },
+  {
+    video: require('../../assets/videos/story/max-tiktok.mp4'),
+    poster: require('../../assets/images/story/video-poster.jpg'),
+    label: 'Darum gehts',
+    title:
+      'Sein TikTok-Video erreicht 3,7 Millionen Views – zahlreiche Nachrichten von anderen Betroffenen erreichen ihn.',
+  },
+  {
+    image: require('../../assets/images/story/artikel-4.jpg'),
+    label: 'Darum gehts',
+    title:
+      'Gegenüber 20 Minuten spricht er über den Unfall und richtet eine eindringliche Warnung an andere Feriengäste.',
+  },
+  {
+    image: require('../../assets/images/story/artikel-3.jpg'),
+    label: 'Darum gehts',
+    title:
+      'Zurück in Lübeck schwimmt Max wieder – nur kopfüber springt er nie mehr. Heute nimmt er konsequent die Leiter.',
+  },
 ];
 
-// Overlay text for the T1 story card — stays fixed while the photo underneath is
-// swiped through, same as a caption on a multi-photo Instagram post.
-export const storyOverlay = {
-  label: 'DARUM GEHTS',
-  title: 'Max (19) springt auf Mallorca kopfvoran in einen Hotelpool und bricht sich dabei das Genick.',
-};
+export const playButtonIcon = require('../../assets/images/story/play-button.png');
 
 const baseArticles = [
   {

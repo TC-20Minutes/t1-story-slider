@@ -9,7 +9,7 @@ import {
   StatusBar,
   Dimensions,
 } from 'react-native';
-import { images, mockArticles, storySlides, storyOverlay } from '@/constants/images';
+import { images, mockArticles, storySlides } from '@/constants/images';
 import { CategoryChip } from '@/components/category-chip';
 import { ArticleTeaser } from '@/components/article-teaser';
 import { ArticleCard } from '@/components/article-card';
@@ -105,9 +105,7 @@ export default function NewsScreen() {
         <View className="px-4 py-4 gap-4">
           {/* Featured Article */}
           <ArticleTeaser
-            category={storyOverlay.label}
-            title={storyOverlay.title}
-            image={storySlides}
+            slides={storySlides}
             badge={mockArticles[0].badge}
             comments={mockArticles[0].comments}
             likes={mockArticles[0].likes}

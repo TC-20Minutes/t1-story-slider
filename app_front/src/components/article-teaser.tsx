@@ -1,12 +1,10 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, ImageSourcePropType } from 'react-native';
+import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { images } from '@/constants/images';
-import { StoryImage } from './story-image';
+import { StoryImage, StorySlide } from './story-image';
 
 interface ArticleTeaserProps {
-  category: string;
-  title: string;
-  image: string | (string | ImageSourcePropType)[];
+  slides: StorySlide[];
   badge?: string;
   comments: number | string;
   likes: string | number;
@@ -15,34 +13,25 @@ interface ArticleTeaserProps {
 }
 
 export const ArticleTeaser: React.FC<ArticleTeaserProps> = ({
-  category,
-  title,
-  image,
+  slides,
   badge,
   comments,
   likes,
   shares,
   onPress,
 }) => {
-  const slides = Array.isArray(image) ? image : [image];
-
   return (
     <TouchableOpacity
       onPress={onPress}
       className="w-full bg-white rounded-lg overflow-hidden"
     >
-      {/* Image, horizontally swipeable when there's more than one slide.
-          Rounding lives on StoryImage's own root (which already clips via
-          overflow:hidden) rather than on an extra wrapper — a second, outer
-          overflow:hidden ancestor was interfering with the swipe gesture on
-          real touch devices. */}
+      {/* Image, horizontally swipeable — each slide carries its own caption, which
+          travels with it (Instagram Stories style). Rounding lives on StoryImage's
+          own root (which already clips via overflow:hidden) rather than on an extra
+          wrapper — a second, outer overflow:hidden ancestor was interfering with the
+          swipe gesture on real touch devices. */}
       <View className="relative">
-        <StoryImage
-          images={slides}
-          className="w-full h-[480px] bg-gray-300 rounded-lg"
-          overlayLabel={category}
-          overlayTitle={title}
-        />
+        <StoryImage slides={slides} className="w-full h-[480px] bg-gray-300 rounded-lg" />
 
         {badge && (
           <View className="absolute top-0 left-0 bg-purple-600 px-1.5 py-0.5">
