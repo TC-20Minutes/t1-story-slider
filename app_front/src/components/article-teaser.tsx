@@ -31,11 +31,15 @@ export const ArticleTeaser: React.FC<ArticleTeaserProps> = ({
       onPress={onPress}
       className="w-full bg-white rounded-lg overflow-hidden"
     >
-      {/* Image, horizontally swipeable when there's more than one slide */}
-      <View className="relative rounded-lg overflow-hidden">
+      {/* Image, horizontally swipeable when there's more than one slide.
+          Rounding lives on StoryImage's own root (which already clips via
+          overflow:hidden) rather than on an extra wrapper — a second, outer
+          overflow:hidden ancestor was interfering with the swipe gesture on
+          real touch devices. */}
+      <View className="relative">
         <StoryImage
           images={slides}
-          className="w-full h-[480px] bg-gray-300"
+          className="w-full h-[480px] bg-gray-300 rounded-lg"
           overlayLabel={category}
           overlayTitle={title}
         />

@@ -40,7 +40,7 @@ export const StoryImage: React.FC<StoryImageProps> = ({
 
   const pan = Gesture.Pan()
     .activeOffsetX([-8, 8])
-    .failOffsetY([-20, 20])
+    .failOffsetY([-35, 35])
     .onEnd((e) => {
       if (e.translationX <= -SWIPE_THRESHOLD) {
         runOnJS(goNext)();
@@ -63,8 +63,12 @@ export const StoryImage: React.FC<StoryImageProps> = ({
           resizeMode="cover"
         />
 
-        {/* Horizontal dot indicator, top edge */}
-        <View className="absolute top-2 left-0 right-0 flex-row items-center justify-center gap-1.5">
+        {/* Horizontal dot indicator, top edge — purely decorative, must not intercept
+            touches meant for the swipe gesture underneath */}
+        <View
+          className="absolute top-2 left-0 right-0 flex-row items-center justify-center gap-1.5"
+          style={{ pointerEvents: 'none' }}
+        >
           {slides.map((_, i) => (
             <View
               key={i}
