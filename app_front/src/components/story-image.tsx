@@ -10,6 +10,7 @@ import Animated, {
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { playButtonIcon } from '@/constants/images';
 import { StoryPoll, StoryPollData } from './story-poll';
+import { StoryOpinion, StoryOpinionData } from './story-opinion';
 
 export interface StorySlide {
   image?: ImageSourcePropType;
@@ -21,6 +22,7 @@ export interface StorySlide {
   isAd?: boolean;
   adImage?: ImageSourcePropType;
   poll?: StoryPollData;
+  opinion?: StoryOpinionData;
 }
 
 interface StoryImageProps {
@@ -207,6 +209,8 @@ export const StoryImage: React.FC<StoryImageProps> = ({ slides, className, onAct
                 )}
                 {slide.poll ? (
                   <StoryPoll question={slide.poll.question} options={slide.poll.options} />
+                ) : slide.opinion ? (
+                  <StoryOpinion title={slide.opinion.title} statements={slide.opinion.statements} />
                 ) : (
                   !slide.video && !slide.isAd && <SlideCaption slide={slide} />
                 )}

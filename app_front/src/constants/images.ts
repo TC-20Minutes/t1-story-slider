@@ -68,9 +68,14 @@ export const storySlides = [
   },
   {
     image: require('../../assets/images/story/artikel-3.jpg'),
-    label: 'Darum gehts',
-    title:
-      'Zurück in Lübeck schwimmt Max wieder – nur kopfüber springt er nie mehr. Heute nimmt er konsequent die Leiter.',
+    opinion: {
+      title: 'Deine Meinung zählt',
+      statements: [
+        { id: 'a', label: 'Das Thema bewegt mich.' },
+        { id: 'b', label: 'Ich fühle mich gut informiert.' },
+        { id: 'c', label: 'Der Artikel ist fair und ausgewogen.' },
+      ],
+    },
   },
 ];
 
