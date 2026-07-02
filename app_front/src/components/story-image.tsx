@@ -103,7 +103,7 @@ function VideoSlide({
             onPress={() => player.play()}
             className="absolute inset-0 items-center justify-center"
           >
-            <Image source={playButtonIcon} style={{ width: 56, height: 56 }} resizeMode="contain" />
+            <Image source={playButtonIcon} style={{ width: 88, height: 88 }} resizeMode="contain" />
           </Pressable>
         </>
       )}
@@ -185,7 +185,7 @@ export const StoryImage: React.FC<StoryImageProps> = ({ slides, className }) => 
                     resizeMode="cover"
                   />
                 )}
-                <SlideCaption slide={slide} />
+                {!slide.video && <SlideCaption slide={slide} />}
               </View>
             ))}
           </Animated.View>
