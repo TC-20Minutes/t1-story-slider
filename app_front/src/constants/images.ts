@@ -51,6 +51,10 @@ export const storySlides = [
       'Sein TikTok-Video erreicht 3,7 Millionen Views – zahlreiche Nachrichten von anderen Betroffenen erreichen ihn.',
   },
   {
+    isAd: true,
+    adImage: require('../../assets/images/story/ad-personio.png'),
+  },
+  {
     image: require('../../assets/images/story/artikel-4.jpg'),
     label: 'Darum gehts',
     title:

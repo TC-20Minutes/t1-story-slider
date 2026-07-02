@@ -14,14 +14,17 @@ export interface StorySlide {
   image?: ImageSourcePropType;
   video?: ImageSourcePropType;
   poster?: ImageSourcePropType;
-  label: string;
-  title: string;
+  label?: string;
+  title?: string;
   isCover?: boolean;
+  isAd?: boolean;
+  adImage?: ImageSourcePropType;
 }
 
 interface StoryImageProps {
   slides: StorySlide[];
   className?: string;
+  onActiveChange?: (index: number, slide: StorySlide) => void;
 }
 
 const SWIPE_DISTANCE_RATIO = 0.2; // fraction of width to drag before committing
@@ -116,10 +119,15 @@ function VideoSlide({
 // arrows. Each slide's caption travels with its own photo/video (Instagram
 // Stories style), not a caption shared across all slides. Stays the same
 // size/position, it never opens or enlarges.
-export const StoryImage: React.FC<StoryImageProps> = ({ slides, className }) => {
+export const StoryImage: React.FC<StoryImageProps> = ({ slides, className, onActiveChange }) => {
   const [index, setIndex] = useState(0);
   const [width, setWidth] = useState(0);
   const translateX = useSharedValue(0);
+
+  useEffect(() => {
+    onActiveChange?.(index, slides[index]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
 
   const snapTo = (i: number) => {
     const clamped = Math.max(0, Math.min(i, slides.length - 1));
@@ -171,7 +179,17 @@ export const StoryImage: React.FC<StoryImageProps> = ({ slides, className }) => 
           >
             {slides.map((slide, i) => (
               <View key={i} style={{ width, height: '100%' }}>
-                {slide.video ? (
+                {slide.isAd ? (
+                  // Ad creative shown as-is (own branding/CTA) — no 20 Minuten chrome
+                  // around it, just the swipe dots so it's clear more slides follow.
+                  // Filled edge-to-edge (cover) rather than letterboxed so it actually
+                  // reads as "bigger", matching the other full-bleed slide photos.
+                  <Image
+                    source={slide.adImage}
+                    style={{ width: '100%', height: '100%' }}
+                    resizeMode="cover"
+                  />
+                ) : slide.video ? (
                   <VideoSlide
                     source={slide.video}
                     poster={slide.poster}
@@ -185,7 +203,7 @@ export const StoryImage: React.FC<StoryImageProps> = ({ slides, className }) => 
                     resizeMode="cover"
                   />
                 )}
-                {!slide.video && <SlideCaption slide={slide} />}
+                {!slide.video && !slide.isAd && <SlideCaption slide={slide} />}
               </View>
             ))}
           </Animated.View>
