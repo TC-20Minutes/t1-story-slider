@@ -33,7 +33,12 @@ export const ArticleTeaser: React.FC<ArticleTeaserProps> = ({
     >
       {/* Image, horizontally swipeable when there's more than one slide */}
       <View className="relative">
-        <StoryImage images={slides} className="w-full h-[432px] bg-gray-300" />
+        <StoryImage
+          images={slides}
+          className="w-full h-[480px] bg-gray-300"
+          overlayLabel={category}
+          overlayTitle={title}
+        />
 
         {badge && (
           <View className="absolute top-0 left-0 bg-purple-600 px-2 py-1">
@@ -42,20 +47,6 @@ export const ArticleTeaser: React.FC<ArticleTeaserProps> = ({
             </Text>
           </View>
         )}
-
-        {/* Category + headline stay pinned in the image (constant across slides,
-            like an Instagram post caption) on a blue panel that hugs the text height. */}
-        <View className="absolute bottom-0 left-0 right-0" style={{ pointerEvents: 'none' }}>
-          <View className="h-8 bg-buttons-primary [clip-path:polygon(0%_70%,20%_45%,40%_15%,58%_0%,75%_10%,100%_35%,100%_100%,0%_100%)]" />
-          <View className="bg-buttons-primary px-4 pb-4 gap-1 -mt-px">
-            <Text className="text-white text-xs font-medium uppercase tracking-wider">
-              {category}
-            </Text>
-            <Text className="text-white text-xl font-semibold leading-tight">
-              {title}
-            </Text>
-          </View>
-        </View>
       </View>
 
       {/* Engagement metrics, below the image */}
