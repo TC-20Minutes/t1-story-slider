@@ -32,7 +32,7 @@ export const ArticleTeaser: React.FC<ArticleTeaserProps> = ({
       className="w-full bg-white rounded-lg overflow-hidden"
     >
       {/* Image, horizontally swipeable when there's more than one slide */}
-      <View className="relative">
+      <View className="relative rounded-lg overflow-hidden">
         <StoryImage
           images={slides}
           className="w-full h-[480px] bg-gray-300"
@@ -49,8 +49,8 @@ export const ArticleTeaser: React.FC<ArticleTeaserProps> = ({
         )}
       </View>
 
-      {/* Engagement metrics, below the image */}
-      <View className="flex-row items-center gap-3 px-4 py-3">
+      {/* Engagement metrics, below the image — flush with the image edges, no inset */}
+      <View className="flex-row items-center gap-3 py-3">
         <View className="flex-row items-center gap-1">
           <Image
             source={{ uri: images.commentIcon }}
