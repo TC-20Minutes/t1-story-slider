@@ -40,18 +40,23 @@ function TabButton({
   ...props
 }: TabTriggerSlotProps & { icon: string; label: string }) {
   return (
-    <Pressable {...props} className="flex-1 items-center justify-center gap-1 pt-2 pb-1">
-      <View className={isFocused ? 'h-[3px] w-6 rounded-full bg-buttons-primary mb-0.5' : 'h-[3px] w-6 mb-0.5'} />
-      <Image source={{ uri: icon }} className="w-6 h-6" resizeMode="contain" />
-      <Text
-        className={
-          isFocused
-            ? 'text-[11px] font-bold text-buttons-primary'
-            : 'text-[11px] text-content-secondary'
-        }
-      >
-        {label}
-      </Text>
+    // expo-router/ui renders TabTrigger's asChild as a plain <a> on web, which comes
+    // with its own flexDirection: row — an inner View with an explicit column direction
+    // is needed, otherwise the icon and label end up side by side instead of stacked.
+    <Pressable {...props} className="flex-1 items-center justify-center py-2.5">
+      <View className="items-center justify-center gap-1" style={{ flexDirection: 'column' }}>
+        <View className={isFocused ? 'h-[3px] w-6 rounded-full bg-buttons-primary mb-0.5' : 'h-[3px] w-6 mb-0.5'} />
+        <Image source={{ uri: icon }} className="w-6 h-6" resizeMode="contain" />
+        <Text
+          className={
+            isFocused
+              ? 'text-[11px] font-bold text-buttons-primary'
+              : 'text-[11px] text-content-secondary'
+          }
+        >
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 }

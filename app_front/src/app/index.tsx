@@ -35,7 +35,7 @@ export default function NewsScreen() {
       <StatusBar barStyle="dark-content" backgroundColor="#fffefc" />
 
       {/* Navigation Bar with Logo */}
-      <View className="px-4 py-3 flex-row justify-between items-center border-b border-gray-200">
+      <View className="px-4 py-3 flex-row justify-between items-center">
         <Image
           source={{ uri: images.logo }}
           className="w-28 h-10"
@@ -84,13 +84,10 @@ export default function NewsScreen() {
       {/* Main Content */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        className="flex-1 bg-gray-50"
+        className="flex-1 bg-white"
       >
         {/* Trending Section */}
         <View className="px-4 py-3 gap-2">
-          <Text className="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-            Trending
-          </Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
