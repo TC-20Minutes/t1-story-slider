@@ -1,56 +1,48 @@
-# Welcome to your Expo app 👋
+# 20 Minuten — App Prototype
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo / React Native app prototyping the 20 Minuten mobile news feed, generated from
+the Figma design and built out from there. Runs as a real mobile app (iOS/Android)
+and, for this prototype, primarily as a web build for quick iteration and review.
 
-## Get started
+## Stack
 
-1. Install dependencies
+- **Expo Router** (file-based routing) — screens live in `src/app/`
+- **NativeWind** (Tailwind for React Native) — see `tailwind.config.js` for the
+  20 Minuten color/spacing tokens
+- **react-native-gesture-handler** + **react-native-reanimated** — powers the T1
+  story swipe (`src/components/story-image.tsx`)
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install   # first time only
+npm run web
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Opens at `http://localhost:8081`. On a phone (same Wi-Fi), use your machine's LAN
+IP instead of `localhost`.
 
-### Other setup steps
+For native: `npm run ios` / `npm run android` (untested this round — the web build
+is what's been actively developed and verified so far).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Structure
 
-## Learn more
+```
+src/
+├── app/            # routes (Expo Router): index (News feed), video, profil, _layout
+├── components/     # article-teaser (T1), article-card, story-image (swipe), app-tabs, category-chip
+└── constants/      # images.ts (Figma asset URLs + local story photos), theme.ts
+assets/
+└── images/story/   # real photos for the T1 swipe story (see root ../assets/story-content/
+                     # for the original, uncropped source files)
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Known gaps / next steps
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- The T1 story has 3 real photos wired in; 4 slides are still placeholder images
+  (see the comment in `src/constants/images.ts`, `storySlides`).
+- Real 20 Minuten brand fonts ("Matter") are supplied at
+  `../assets/brand/fonts/` but not yet wired into the app (still using a system
+  font fallback via NativeWind).
+- Native (iOS/Android) build hasn't been tested — only the web target has been
+  actively developed and verified.

@@ -1,55 +1,54 @@
-# 20 Minuten — Vertikales Storytelling Prototyp
+# 20 Minuten — Vertikales Storytelling
 
-Klickbarer Prototyp der mobilen 20-Minuten-Startseite. Der erste Teaser (T1) verhält
-sich anders als die übrigen: Das Teaserbild ist ein horizontal swipebares Karussell
-(Bild für Bild wie bei einem Instagram-Mehrbild-Post) — es öffnet sich nicht, wird
-nicht grösser, man muss nichts anklicken. Man wischt direkt im Bild durch die
-Story-Inhalte, während Headline/Kategorie darunter an Ort und Stelle bleiben.
+Prototyp für ein neues Feature auf der 20-Minuten-Startseite: der erste Teaser (T1)
+lässt sich horizontal durchswipen wie ein Instagram-Mehrbild-Post, statt in den
+Artikel klicken zu müssen.
 
-Farben/Layout sind vom echten 20min.ch (mobile Ansicht) abgenommen: heller
-Hintergrund, dunkler Text, Blau als Akzentfarbe (`#2659ff`) — nicht Rot/Dunkel.
+## Struktur
 
-Kein Build-Schritt, keine Abhängigkeiten — plain HTML/CSS/JS.
-
-## Lokal starten
-
-```bash
-python3 -m http.server 8000
+```
+vertikales_storytelling/
+├── app_front/    Die eigentliche App (Expo/React Native, aus Figma generiert
+│                 und ausgebaut). Siehe app_front/README.md zum Starten.
+└── assets/       Rohmaterial: Fotos, Brand-Assets, Design-Referenzen (siehe unten).
 ```
 
-Alternative: `npx serve .`
+`app_front/` ist der aktive Code — alles andere in diesem Ordner ist Zulieferung
+dafür, kein eigener Code.
 
-Dann im Browser: `http://localhost:8000/index.html`
+## `assets/` — wo neues Material reinkommt
 
-## Auf dem Handy testen (gleiches WLAN)
+```
+assets/
+├── brand/                    Markenmaterial (ändert sich selten)
+│   ├── logo/
+│   ├── fonts/                 Matter-Schrift (.otf) — noch nicht in der App verdrahtet
+│   └── guidelines/            20-Minuten CI/CD-Guidelines (Referenzbilder)
+├── design-references/        Figma-/Mockup-Screenshots, die genau zeigen, wie
+│   │                          ein UI-Element aussehen soll
+│   ├── news-feed/             Referenz für die gesamte Feed-Ansicht
+│   ├── tab-bar/                Referenz für die Bottom-Tab-Bar
+│   └── trending-chip/          Referenz für die Trending-Chips
+└── story-content/             Rohfotos/-videos pro Artikel-Story
+    └── max-genickbruch/        aktuell einziger Artikel — weitere Fotos für
+                                 diese Story kommen hier rein
+```
 
-1. LAN-IP des Rechners ermitteln, z. B. auf macOS:
-   ```bash
-   ipconfig getifaddr en0
-   ```
-2. Auf dem Handy (im selben WLAN) im Browser öffnen:
-   `http://<LAN-IP>:8000/index.html`
+**Faustregel für neues Material:**
+- Neue Fotos/Videos für eine bestehende oder neue Artikel-Story →
+  `assets/story-content/<artikel-name>/` (bei neuem Artikel: Ordner mit
+  sprechendem Namen einfach neu anlegen).
+- Neue Figma-/Design-Referenzen für ein UI-Element → eigener Unterordner unter
+  `assets/design-references/<element-name>/`.
+- Logo, Fonts, offizielle Brand-Guidelines → `assets/brand/`.
 
-`file://` funktioniert für einen schnellen Desktop-Check, für Touch-Events auf einem
-echten Gerät sollte aber immer über den lokalen Server (`http://`) getestet werden.
+Danach kurz Bescheid geben, was reingelegt wurde — der eigentliche Einbau in die
+App (z. B. Fotos zuschneiden und in `app_front/assets/` verdrahten) passiert von
+dort aus.
 
-## Bedienung des T1-Karussells
+## Verlauf
 
-- **Horizontal im Bild ziehen**: nächstes/vorheriges Bild (Snap-back falls zu kurz
-  gezogen). Die kleinen Punkte oben im Bild zeigen die Position.
-- **Vertikal ziehen**: normales Scrollen des Feeds, wird nicht vom Karussell abgefangen.
-- **Tap** auf das Bild macht bewusst nichts — genau wie bei einem Instagram-Post im
-  Feed, wo nur das Wischen die Bilder wechselt.
-- Letzte Slide zeigt einen „Ganzen Artikel lesen“-Button, der auf den echten
-  20min.ch-Artikel verlinkt.
-- Headline/Kategorie/Engagement-Zeile unter dem Bild gehören zum Artikel insgesamt
-  und ändern sich beim Swipen nicht (wie ein echter Instagram-Post-Text).
-
-## Später nachzuliefern
-
-- Echte 20-Minuten-Webfonts unter `assets/fonts/` + `@font-face` in `css/tokens.css`
-  ergänzen (aktuell Platzhalter: Google Font „Inter“ statt der lizenzierten
-  „Matter“-Schrift, die die echte Seite verwendet).
-- Echtes Logo/Icons unter `assets/icons/` (aktuell nur eine einfache Annäherung).
-- Feinschliff der Markenfarben in `css/tokens.css`, falls Nuancen abweichen.
-- Hosting/CI-CD ist für diese Iteration bewusst nicht eingerichtet.
+Der ursprüngliche Prototyp war ein eigenständiges HTML/CSS/JS-Mockup (bevor der
+echte Figma-Export als Grundlage dazukam) — der ist inzwischen entfernt, `app_front`
+ist die alleinige aktive Umsetzung. Der Verlauf bleibt über die Git-Historie
+nachvollziehbar.
