@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
-import { View, Image, Text, ImageSourcePropType } from 'react-native';
+import { View, Image, Text, Pressable, ImageSourcePropType, LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { runOnJS } from 'react-native-reanimated';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  runOnJS,
+} from 'react-native-reanimated';
 
 type StorySource = string | ImageSourcePropType;
 
@@ -16,17 +21,13 @@ function toSource(source: StorySource): ImageSourcePropType {
   return typeof source === 'string' ? { uri: source } : source;
 }
 
-const SWIPE_THRESHOLD = 40;
+const SWIPE_DISTANCE_RATIO = 0.2; // fraction of width to drag before committing
+const SWIPE_VELOCITY_THRESHOLD = 800;
+const SNAP_DURATION = 220;
 
-// Content-bar top edge for slides after the cover — traced from
-// assets/design-references/hero-image_element/CONTENT_BALKEN.png (a rounded
-// top-left corner easing into a shallow diagonal toward the right edge).
-const CONTENT_BALKEN_CLIP =
-  '[clip-path:polygon(0%_89%,10%_0%,20%_8%,30%_19%,50%_43%,70%_66%,90%_89%,100%_100%,100%_100%,0%_100%)]';
-
-// Horizontal swipe story on the T1 hero image — swipe left/right to move between
-// slides, like an Instagram multi-photo post. Stays the same size/position, it
-// never opens or enlarges.
+// Horizontal swipe carousel for the T1 hero image — drag-follows the finger and
+// snaps between slides like a real image carousel, plus tappable prev/next
+// arrows. Stays the same size/position, it never opens or enlarges.
 export const StoryImage: React.FC<StoryImageProps> = ({
   images: slides,
   className,
@@ -34,34 +35,90 @@ export const StoryImage: React.FC<StoryImageProps> = ({
   overlayTitle,
 }) => {
   const [index, setIndex] = useState(0);
+  const [width, setWidth] = useState(0);
+  const translateX = useSharedValue(0);
 
-  const goNext = () => setIndex((i) => Math.min(i + 1, slides.length - 1));
-  const goPrev = () => setIndex((i) => Math.max(i - 1, 0));
+  const snapTo = (i: number) => {
+    const clamped = Math.max(0, Math.min(i, slides.length - 1));
+    translateX.value = withTiming(-clamped * width, { duration: SNAP_DURATION });
+    setIndex(clamped);
+  };
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    const w = e.nativeEvent.layout.width;
+    if (w !== width) {
+      setWidth(w);
+      translateX.value = -index * w;
+    }
+  };
 
   const pan = Gesture.Pan()
     .activeOffsetX([-8, 8])
     .failOffsetY([-35, 35])
+    .onUpdate((e) => {
+      translateX.value = -index * width + e.translationX;
+    })
     .onEnd((e) => {
-      if (e.translationX <= -SWIPE_THRESHOLD) {
-        runOnJS(goNext)();
-      } else if (e.translationX >= SWIPE_THRESHOLD) {
-        runOnJS(goPrev)();
+      const commitDistance = width * SWIPE_DISTANCE_RATIO;
+      let target = index;
+      if (e.translationX <= -commitDistance || e.velocityX <= -SWIPE_VELOCITY_THRESHOLD) {
+        target = index + 1;
+      } else if (e.translationX >= commitDistance || e.velocityX >= SWIPE_VELOCITY_THRESHOLD) {
+        target = index - 1;
       }
+      target = Math.max(0, Math.min(target, slides.length - 1));
+      translateX.value = withTiming(-target * width, { duration: SNAP_DURATION });
+      runOnJS(setIndex)(target);
     });
+
+  const trackStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: translateX.value }],
+  }));
 
   const hasOverlay = overlayLabel && overlayTitle;
   const isCover = index === 0;
 
   return (
     <GestureDetector gesture={pan}>
-      <View className={className ?? 'w-full h-72 bg-gray-300'} style={{ overflow: 'hidden' }}>
-        {/* Local require()'d images carry intrinsic pixel dimensions that otherwise
-            override className sizing — an explicit inline style always wins. */}
-        <Image
-          source={toSource(slides[index])}
-          style={{ width: '100%', height: '100%' }}
-          resizeMode="cover"
-        />
+      <View
+        className={className ?? 'w-full h-72 bg-gray-300'}
+        style={{ overflow: 'hidden' }}
+        onLayout={onLayout}
+      >
+        {width > 0 && (
+          <Animated.View
+            style={[{ flexDirection: 'row', width: width * slides.length, height: '100%' }, trackStyle]}
+          >
+            {slides.map((slide, i) => (
+              // Local require()'d images carry intrinsic pixel dimensions that otherwise
+              // override className sizing — an explicit inline style always wins.
+              <Image
+                key={i}
+                source={toSource(slide)}
+                style={{ width, height: '100%' }}
+                resizeMode="cover"
+              />
+            ))}
+          </Animated.View>
+        )}
+
+        {/* Prev/next arrows */}
+        {index > 0 && (
+          <Pressable
+            onPress={() => snapTo(index - 1)}
+            className="absolute left-2 top-1/2 -mt-4 w-8 h-8 rounded-full bg-black/35 items-center justify-center"
+          >
+            <Text className="text-white text-base font-bold">‹</Text>
+          </Pressable>
+        )}
+        {index < slides.length - 1 && (
+          <Pressable
+            onPress={() => snapTo(index + 1)}
+            className="absolute right-2 top-1/2 -mt-4 w-8 h-8 rounded-full bg-black/35 items-center justify-center"
+          >
+            <Text className="text-white text-base font-bold">›</Text>
+          </Pressable>
+        )}
 
         {/* Horizontal dot indicator, top edge — purely decorative, must not intercept
             touches meant for the swipe gesture underneath */}
@@ -100,16 +157,16 @@ export const StoryImage: React.FC<StoryImageProps> = ({
               </View>
             </View>
           ) : (
-            <View className="absolute bottom-0 left-0 right-0" style={{ pointerEvents: 'none' }}>
-              <View className={`h-11 bg-buttons-primary ${CONTENT_BALKEN_CLIP}`} />
-              <View className="bg-buttons-primary px-4 pb-4 gap-1 -mt-px">
-                <Text className="text-white text-xs font-medium uppercase tracking-wider">
-                  {overlayLabel}
-                </Text>
-                <Text className="text-white text-xl font-semibold leading-tight">
-                  {overlayTitle}
-                </Text>
-              </View>
+            <View
+              className="absolute bottom-0 left-0 right-0 bg-buttons-primary rounded-tl-[44px] px-4 pt-9 pb-4 gap-1"
+              style={{ pointerEvents: 'none' }}
+            >
+              <Text className="text-white text-xs font-medium uppercase tracking-wider">
+                {overlayLabel}
+              </Text>
+              <Text className="text-white text-xl font-semibold leading-tight">
+                {overlayTitle}
+              </Text>
             </View>
           ))}
       </View>
