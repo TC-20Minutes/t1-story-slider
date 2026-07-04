@@ -49,6 +49,16 @@ module.exports = {
         xl: "20px",
         "2xl": "36px",
       },
+      // Matter (brand typeface) as five explicit weight families, so each type
+      // role selects its exact weight. Family names match the keys loaded via
+      // expo-font in src/app/_layout.tsx.
+      fontFamily: {
+        matter: ["Matter-Regular"],
+        "matter-medium": ["Matter-Medium"],
+        "matter-semibold": ["Matter-SemiBold"],
+        "matter-bold": ["Matter-Bold"],
+        "matter-light": ["Matter-Light"],
+      },
     },
   },
   plugins: [],

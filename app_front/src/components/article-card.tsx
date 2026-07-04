@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity } from 'react-native';
-import { images } from '@/constants/images';
+import { View, Text, Image, Pressable } from 'react-native';
+import { EngagementRow } from './engagement-row';
 
 interface ArticleCardProps {
   category: string;
@@ -22,10 +22,10 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   onPress,
 }) => {
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      className="flex-row gap-3 w-full bg-white"
-    >
+    // Pressable, not TouchableOpacity — see article-teaser.tsx for why (the
+    // default opacity dip on any touch inside it briefly exposed the white
+    // page background at the card edges).
+    <Pressable onPress={onPress} className="flex-row gap-3 w-full bg-white">
       {/* Thumbnail */}
       <Image
         source={{ uri: image }}
@@ -37,11 +37,11 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
       <View className="flex-1 justify-center gap-2">
         {/* Headline */}
         <View className="gap-1">
-          <Text className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+          <Text className="text-xs font-matter-medium text-content-secondary uppercase tracking-[0.02em]">
             {category}
           </Text>
           <Text
-            className="text-base font-semibold text-gray-900 leading-snug"
+            className="text-base font-matter-semibold text-content-primary leading-snug"
             numberOfLines={2}
           >
             {title}
@@ -49,49 +49,8 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         </View>
 
         {/* Engagement metrics */}
-        <View className="flex-row items-center gap-2">
-          <View className="flex-row items-center gap-1">
-            <Image
-              source={{ uri: images.commentIcon }}
-              className="w-4 h-4"
-              resizeMode="contain"
-            />
-            <Text className="text-xs text-gray-600">{comments}</Text>
-          </View>
-
-          <View className="w-px h-3 bg-gray-400" />
-
-          <View className="flex-row items-center gap-1">
-            <Image
-              source={{ uri: images.likeIcon }}
-              className="w-4 h-4"
-              resizeMode="contain"
-            />
-            <Text className="text-xs text-gray-600">{likes}</Text>
-          </View>
-
-          <View className="w-px h-3 bg-gray-400" />
-
-          <View className="flex-row items-center gap-1">
-            <Image
-              source={{ uri: images.shareIcon }}
-              className="w-4 h-4"
-              resizeMode="contain"
-            />
-            <Text className="text-xs text-gray-600">{shares}</Text>
-          </View>
-
-          <View className="flex-1" />
-
-          <TouchableOpacity>
-            <Image
-              source={{ uri: images.bookmarkIcon }}
-              className="w-4 h-4"
-              resizeMode="contain"
-            />
-          </TouchableOpacity>
-        </View>
+        <EngagementRow comments={comments} likes={likes} shares={shares} iconClassName="w-4 h-4" className="gap-2" />
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
